@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30243a">
+  <title>A letter for Shu</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500&family=Homemade+Apple&display=swap" rel="stylesheet">
+  <style>
+    /* Birthday balloon game: all styling is local to letter.html. */
+    .balloon-stage{position:relative;width:min(1120px,calc(100% - 24px));margin:0 auto;padding-top:48px}
+    .balloon-hud{position:absolute;top:7px;left:0;right:0;text-align:center;color:#ead7e3;font:12px 'DM Sans',sans-serif;letter-spacing:.08em}
+    .balloon-hud strong{color:#fff2f5;font-weight:600}
+    .balloon-rail{position:absolute;top:48px;bottom:0;width:76px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;z-index:3;pointer-events:none}
+    .balloon-rail.left{left:0}.balloon-rail.right{right:0}
+    .balloon-pop{position:relative;width:56px;height:76px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;display:grid;place-items:start center;transform-origin:50% 75%;animation:balloon-drift 3.8s ease-in-out infinite alternate;touch-action:manipulation}
+    .balloon-pop:nth-child(3n){animation-delay:-1.2s}.balloon-pop:nth-child(4n){animation-delay:-2.1s}
+    .balloon-shape{position:relative;display:block;width:38px;height:49px;border-radius:52% 48% 48% 52% / 45% 45% 55% 55%;background:radial-gradient(circle at 30% 24%,#ffffffb8 0 5%,transparent 18%),linear-gradient(135deg,hsl(var(--hue) 48% 86%),hsl(var(--hue) 42% 67%));box-shadow:inset -5px -7px 10px #49364f20,0 5px 12px #17101d30}
+    .balloon-shape:before{content:'';position:absolute;left:16px;bottom:-5px;width:7px;height:8px;background:hsl(var(--hue) 42% 68%);clip-path:polygon(0 0,100% 0,50% 100%)}
+    .balloon-shape:after{content:'';position:absolute;left:19px;top:55px;width:1px;height:18px;background:#f4dce8aa;transform:rotate(3deg);transform-origin:top}
+    .balloon-pop:hover .balloon-shape{filter:brightness(1.08);transform:translateY(-3px)}
+    .balloon-pop:focus-visible{outline:2px solid #f5dce9;outline-offset:3px;border-radius:24px}
+    .balloon-pop.popping{pointer-events:none;animation:balloon-burst .22s ease-in forwards}
+    @keyframes balloon-drift{from{translate:0 -5px}to{translate:0 7px}}
+    @keyframes balloon-burst{0%{transform:scale(1);opacity:1}65%{transform:scale(1.3);opacity:.85}100%{transform:scale(.05);opacity:0}}
+    .balloon-rail .balloon-pop:nth-child(even){margin-left:7px}.balloon-rail.right .balloon-pop:nth-child(odd){margin-right:7px}
+    .fireworks-overlay{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:1;transition:opacity .9s ease}
+    .fireworks-overlay canvas{position:absolute;inset:0;width:100%;height:100%}
+    .fireworks-message{position:absolute;left:16px;right:16px;top:19%;text-align:center;color:#fff7fb;font:500 clamp(32px,7vw,62px)/1.05 'Cormorant Garamond',serif;text-shadow:0 3px 24px #21152e,0 0 18px #e6b8d5;opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s ease}
+    .fireworks-overlay.show-message .fireworks-message{opacity:1;transform:translateY(0)}
+    .fireworks-overlay.fade-out{opacity:0}
+    @media(max-width:800px){.balloon-stage{width:calc(100% - 12px)}.balloon-rail{width:48px}.balloon-pop{width:38px;height:56px}.balloon-shape{width:28px;height:38px}.balloon-shape:before{left:11px;bottom:-4px}.balloon-shape:after{left:14px;top:43px;height:13px}.letter-paper{width:calc(100% - 104px)!important;padding-left:clamp(18px,5vw,34px)!important;padding-right:clamp(18px,5vw,34px)!important}}
+    @media(max-width:480px){.balloon-rail{width:34px}.balloon-pop{width:29px;height:47px}.balloon-shape{width:22px;height:31px}.balloon-shape:before{left:8px}.balloon-shape:after{left:11px;top:35px;height:11px}.letter-paper{width:calc(100% - 72px)!important;padding-left:17px!important;padding-right:17px!important}.letter-body p{font-size:17px!important}.balloon-hud{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){.balloon-pop{animation:none}.balloon-pop.popping{animation:none;opacity:0;transform:scale(.1)}.fireworks-overlay{transition:none}}
+    /* Keep the letter precisely centred between the two balloon columns. */
+    .balloon-stage{display:flex;flex-direction:column;align-items:center;width:min(1120px,100%);box-sizing:border-box;margin-inline:auto}
+    .balloon-stage>.letter-paper{box-sizing:border-box;width:min(912px,calc(100% - 152px))!important;max-width:100%;margin-inline:auto!important;justify-self:center;position:relative;left:auto;right:auto;transform:none}
+    @media(max-width:800px){.balloon-stage>.letter-paper{width:calc(100% - 96px)!important}}
+    @media(max-width:480px){.balloon-stage>.letter-paper{width:calc(100% - 68px)!important}}
+  </style>
+</head>
+<body class="inner-page">
+  <a class="back-link" href="index.html">← back to the scrapbook</a>
+  <main class="letter-page">
+    <div class="balloon-stage" id="birthday-balloon-stage">
+      <div class="balloon-hud" aria-live="polite">A little birthday game · Pop all <strong>27 balloons</strong> <span id="balloon-progress">(0 / 27)</span></div>
+      <div class="balloon-rail left" id="balloon-rail-left" aria-label="Balloons to pop"></div>
+      <div class="balloon-rail right" id="balloon-rail-right" aria-label="Balloons to pop"></div>
+    <article class="paper letter-paper">
+      <span class="eyebrow">27 DECEMBER 2026</span>
+      <div class="paper-flower">✿</div>
+      <h1>To my favourite Ms Genius ♡</h1>
+      <div class="letter-body">
+        <p>Well, As last time Tatertot, Happy Birthday though if i do recall it correctly, you did tell me you celebrate is usually with your sisters which is only at a few days gap, which is not my concern as i want my cake today, no negotiations allowed, I will be straightforward with that one lol, sadly you are now too old of an alien so don't go around complaining about your back pain get used to it,</p>
+        <p>anyways lol i just meant to say i'm really glad to have met you, one of the most kindest, caring, (and shortest) alien to exist, there's a reason why you're known as Mrs. Genius oops Ms. Genius(Hope i don't get blocked after this),</p>
+        <p>i still remember first time i made that error thinking both were same but apparently weren't, do recall a lot of memories, it does come to me as a shock of how much i recall of our conversations that i recall of what i had yesterday in breakfast like lol, though yeah went a bit off topic but i meant to say,</p>
+        <p>i really appreciate you and everyone does, i am sad that i couldn't get all the screenshots of people saying they're glad to have you since i am not on discord to get it and didnt find them in our old google chat history,</p>
+        <p>you know i am really grateful i met you, i was aware of literally nothing of anything other than my own studies, sometimes i wonder what if i never sent that post on quora or replied to your comment or even searched your account just because i thought no one else would've taken the name "Shu",</p>
+        <p>i don't have a lot of memories of the past but i do recall i was one of the top contributers to the space, spamming memes like a psycho, well i am one that's another part but given the chance to relive that moment i'll make sure i remember everything, it really sucks having a memory that has no memory of what happened in past except times of either trauma or excessive studying,</p>
+        <p>well enough about that i really hope you enjoy your b'day to the fullest but before that i got 3 more things for you, a meme you sent me ages back and 2 drawings which you may or may not remember lol.</p>
+        <p class="letter-final-line">Hope you have the best day of the year. Enjoy!!! (OH AND DON'T FORGET THE CAKE 🔪)</p>
+      </div>
+    </article>
+    </div>
+
+    <section class="little-extras letter-extras" aria-labelledby="extras-title">
+      <div class="extras-heading">
+        <span class="eyebrow">THREE LITTLE EXTRAS</span>
+        <h2 id="extras-title">A few things for <em>you.</em></h2>
+        <p>One old meme and two drawings you may or may not remember.</p>
+      </div>
+      <div class="extras-grid">
+        <figure class="extra-card extra-video">
+          <div class="extra-video-frame">
+            <video controls playsinline preload="metadata" poster="assets/old-meme-poster.jpg">
+              <source src="assets/old-meme.mp4" type="video/mp4">
+              Your browser does not support this video.
+            </video>
+          </div>
+          <figcaption>the meme from ages ago</figcaption>
+        </figure>
+        <figure class="extra-card extra-art extra-art-one">
+          <a href="assets/drawing-01.webp" target="_blank" rel="noopener" aria-label="Open the first drawing in a new tab">
+            <img src="assets/drawing-01.webp" alt="A hand-drawn character viewed from behind, waving, with Shu Kuren written beside it." loading="lazy">
+          </a>
+          <figcaption>drawing no. 1</figcaption>
+        </figure>
+        <figure class="extra-card extra-art extra-art-two">
+          <a href="assets/drawing-02.webp" target="_blank" rel="noopener" aria-label="Open the second drawing in a new tab">
+            <img src="assets/drawing-02.webp" alt="A hand-drawn character illustration in a black, white and red outfit." loading="lazy">
+          </a>
+          <figcaption>drawing no. 2</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+  <script>
+  (() => {
+    const total = 27;
+    const leftRail = document.getElementById('balloon-rail-left');
+    const rightRail = document.getElementById('balloon-rail-right');
+    const progress = document.getElementById('balloon-progress');
+    if (!leftRail || !rightRail || !progress) return;
+    let popped = 0;
+    let finaleStarted = false;
+
+    // Exactly 27 balloons: 14 on the left and 13 on the right.
+    for (let i = 0; i < total; i++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'balloon-pop';
+      button.style.setProperty('--hue', [332, 286, 18, 42, 315, 258][i % 6]);
+      button.setAttribute('aria-label', `Pop birthday balloon ${i + 1} of ${total}`);
+      button.innerHTML = '<span class="balloon-shape" aria-hidden="true"></span>';
+      (i < 14 ? leftRail : rightRail).appendChild(button);
+      button.addEventListener('click', () => {
+        if (button.classList.contains('popping')) return;
+        button.classList.add('popping');
+        button.setAttribute('aria-label', `Balloon ${i + 1} popped`);
+        popped += 1;
+        progress.textContent = `(${popped} / ${total})`;
+        window.setTimeout(() => button.remove(), 240);
+        if (popped === total && !finaleStarted) {
+          finaleStarted = true;
+          window.setTimeout(startFireworks, 320);
+        }
+      }, { once: true });
+    }
+
+    function startFireworks() {
+      const overlay = document.createElement('div');
+      overlay.className = 'fireworks-overlay';
+      overlay.setAttribute('role', 'status');
+      overlay.setAttribute('aria-label', 'Birthday fireworks for Shu');
+      const canvas = document.createElement('canvas');
+      const message = document.createElement('div');
+      message.className = 'fireworks-message';
+      message.textContent = 'Happy Birthday, Shu! ♡';
+      overlay.append(canvas, message);
+      document.body.appendChild(overlay);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        message.style.opacity = '1';
+        window.setTimeout(() => overlay.remove(), 3500);
+        return;
+      }
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0, height = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize(); window.addEventListener('resize', resize);
+      if (reduceMotion) {
+        overlay.classList.add('show-message');
+        window.setTimeout(() => { window.removeEventListener('resize', resize); overlay.remove(); }, 3600);
+        return;
+      }
+      const particles = [];
+      const rockets = [];
+      const hues = [330, 285, 42, 190, 355, 260];
+      let lastLaunch = 0;
+      const start = performance.now();
+      function launch(now) {
+        const x = width * (.12 + Math.random() * .76);
+        const targetY = height * (.16 + Math.random() * .38);
+        rockets.push({x, y:height + 8, vx:(Math.random()-.5)*1.2, vy:-8.5-Math.random()*2.2, targetY, hue:hues[Math.floor(Math.random()*hues.length)]});
+        lastLaunch = now;
+      }
+      function burst(x, y, hue) {
+        const count = 54 + Math.floor(Math.random()*24);
+        for (let i=0;i<count;i++) {
+          const angle = Math.PI*2*i/count + Math.random()*.08;
+          const speed = 1.5 + Math.random()*4.8;
+          particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:55+Math.random()*28,max:83,hue:hue+Math.random()*32,alpha:1,size:1.2+Math.random()*1.7});
+        }
+      }
+      let frame;
+      function tick(now) {
+        ctx.clearRect(0,0,width,height);
+        ctx.fillStyle = 'rgba(22,14,31,.16)'; ctx.fillRect(0,0,width,height);
+        if (now-start < 4300 && now-lastLaunch > 310) launch(now);
+        for (let i=rockets.length-1;i>=0;i--) {
+          const r=rockets[i]; r.x+=r.vx; r.y+=r.vy; r.vy+=.075;
+          ctx.beginPath();ctx.moveTo(r.x,r.y+13);ctx.lineTo(r.x,r.y-3);ctx.strokeStyle=`hsla(${r.hue},95%,78%,.9)`;ctx.lineWidth=2;ctx.stroke();
+          if(r.y<=r.targetY || r.vy>=-1){burst(r.x,r.y,r.hue);rockets.splice(i,1);}
+        }
+        for(let i=particles.length-1;i>=0;i--){
+          const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.045;p.life-=1;p.alpha=Math.max(0,p.life/p.max);
+          ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`hsla(${p.hue},95%,${65+Math.random()*15}%,${p.alpha})`;ctx.fill();
+          if(p.life<=0)particles.splice(i,1);
+        }
+        if(now-start>650)overlay.classList.add('show-message');
+        if(now-start<5600 || particles.length || rockets.length){frame=requestAnimationFrame(tick);}
+        else {cancelAnimationFrame(frame);window.removeEventListener('resize',resize);overlay.classList.add('fade-out');window.setTimeout(()=>overlay.remove(),950);}
+      }
+      frame=requestAnimationFrame(tick);
+    }
+  })();
+  </script>
+</body>
+</html>
